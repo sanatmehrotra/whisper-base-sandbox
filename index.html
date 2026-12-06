@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Translate speech into English with Whisper.">
+  <title>Whisper Sandbox</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="Whisper Sandbox home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Whisper Sandbox</a>
+      <span class="connection" id="connection" role="status">Connecting to Whisper</span>
+    </div>
+  </header>
+  <main class="container">
+    <div class="intro">
+      <div>
+        <h1>Speech to English</h1>
+        <p>Record or upload speech and get English text.</p>
+      </div>
+      <div class="model-note"><strong id="modelName">Whisper</strong><span id="modelDetails">Multilingual · CPU</span></div>
+    </div>
+    <div class="workspace">
+      <div class="column">
+        <section class="card" aria-labelledby="audioHeading">
+          <div class="card-head">
+            <h2 id="audioHeading">Audio input</h2><span class="muted" id="clipTime">0.00 s</span>
+          </div>
+          <div class="visual">
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <span id="clipName">Record, upload, or load a sample</span>
+          </div>
+          <audio id="playback" controls hidden aria-label="Play selected audio"></audio>
+          <div class="controls audio-controls">
+            <button id="record" class="primary" type="button"><span class="record-icon" aria-hidden="true"></span><span id="recordText">Record</span></button>
+            <button id="upload" type="button">Upload audio</button>
+            <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac,.aac" hidden>
+            <a id="download" class="download" hidden download="whisper-test.wav">Save WAV</a>
+          </div>
+          <div class="sample-links">
+            <span>Try a sample</span>
+            <button id="englishSample" class="text-button" type="button">Technical English</button>
+            <button id="hinglishSample" class="text-button" type="button" hidden>Technical Hinglish</button>
+          </div>
+          <p class="hint">Record or upload up to 3 minutes. Stop &amp; translate sends your recording to the sandbox server.</p>
+        </section>
+        <section class="card" aria-labelledby="transcriptHeading">
+          <div class="card-head">
+            <h2 id="transcriptHeading">English transcript</h2>
+            <button id="copy" class="small" type="button" disabled>Copy text</button>
+          </div>
+          <div id="transcript" class="transcript empty" aria-live="polite">Your transcript will appear here.</div>
+          <label for="reference">English reference <span class="normal muted">(optional)</span></label>
+          <textarea id="reference" rows="2" maxlength="4000" placeholder="Enter an English reference to compare wording."></textarea>
+          <p class="hint" id="accuracy" aria-live="polite">Word error rate counts wording differences. Review translated meaning against the audio.</p>
+        </section>
+      </div>
+      <aside class="column">
+        <section class="card" aria-labelledby="settingsHeading">
+          <h2 id="settingsHeading">Translation</h2>
+          <p class="hint">Whisper detects a starting language and returns English text.</p>
+          <div class="controls run-controls">
+            <button id="run" class="primary" type="button" disabled>Translate clip</button>
+            <button id="repeat" type="button" disabled>Run 5 times</button>
+          </div>
+          <p id="activity" class="hint" role="status">Load a clip to get started.</p>
+        </section>
+        <section class="card latency" aria-labelledby="timingsHeading">
+          <div class="card-head">
+            <h2 id="timingsHeading">Latency</h2><span class="target" id="target">≤ 2 s target</span>
+          </div>
+          <output id="total" class="hero-number">—</output>
+          <p class="hint" id="totalLabel">Action to transcript</p>
+          <dl>
+            <div><dt>Audio preparation</dt><dd id="prepare">—</dd></div>
+            <div><dt>Worker round trip</dt><dd id="worker">—</dd></div>
+            <div><dt>Server request</dt><dd id="server">—</dd></div>
+            <div><dt>Real-time factor</dt><dd id="rtf">—</dd></div>
+            <div><dt>Worker startup</dt><dd id="startup">—</dd></div>
+          </dl>
+          <p class="hint">Worker time is part of server time. Real-time factor measures worker time ÷ audio duration.</p>
+        </section>
+      </aside>
+    </div>
+    <section class="card history" aria-labelledby="historyHeading">
+      <div class="card-head">
+        <h2 id="historyHeading">Run history</h2>
+        <button id="export" class="small" type="button" disabled>Export JSON</button>
+      </div>
+      <p class="hint" id="summary" aria-live="polite">Run the same clip five times for a quick repeatability check.</p>
+      <div id="historyTable" class="table-scroll" hidden>
+        <table>
+          <thead><tr><th scope="col">Clip</th><th scope="col">Detected language</th><th scope="col">End to end</th><th scope="col">Worker</th><th scope="col">Target</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>Speech is processed on the computer hosting this sandbox. Audio and run history stay in the current session unless you save them.</footer>
+  </main>
+</body>
+</html>
